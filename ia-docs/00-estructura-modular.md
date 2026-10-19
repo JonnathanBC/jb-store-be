@@ -453,9 +453,9 @@ Cuando el catálogo crezca (búsqueda por texto, facetas tipo Amazon), pasá a *
 
 ## 15. Sesiones y autenticación (resumen; detalle en 01-autenticacion.md)
 
-- Web SPA en el mismo dominio raíz (`jbstore.com` + `api.jbstore.com`) → **Sanctum SPA (cookies de sesión httpOnly)**. NO guardes tokens en `localStorage`.
-- App móvil → **Sanctum tokens**.
-- `SESSION_DRIVER=redis` o `database` en prod, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=lax`.
+- Web (`jb-store-fe`, React Router SSR) → **patrón BFF**: el servidor de React Router guarda un **token Sanctum** en su cookie `httpOnly` y llama a Laravel con Bearer. El navegador nunca ve el token. NO guardes tokens en `localStorage`.
+- App móvil → **Sanctum tokens** (mismo flujo que la web).
+- La API es **stateless** (sin sesiones de Laravel). Las sesiones viven en el BFF.
 
 ## 16. Comunicación entre módulos
 

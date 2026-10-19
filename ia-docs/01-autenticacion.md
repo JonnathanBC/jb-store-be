@@ -4,11 +4,26 @@
 
 | Cliente | Mecanismo | Por qué |
 |---|---|---|
-| Web SPA (Next/Nuxt/React) en `jbstore.com` + API en `api.jbstore.com` | **Sanctum SPA (cookie de sesión)** | Cookie `httpOnly` → JavaScript no puede robarla vía XSS. CSRF protegido |
+| Web (`jb-store-fe`, React Router con SSR) | **Sanctum API tokens vía BFF** | Quien llama a Laravel es el SERVIDOR de React Router, no el navegador. El token vive en la cookie `httpOnly` de ese servidor: el JS del navegador nunca lo ve |
 | App móvil | **Sanctum API tokens** | No hay cookies de navegador |
 | Integraciones de terceros (ERP, courier) | Sanctum tokens con *abilities* limitadas | Permisos acotados por token |
 
-❌ **No guardes tokens en `localStorage`**. Cualquier XSS (un script de un paquete npm comprometido, un widget de terceros) los lee y se los lleva. Es el error #1 en SPAs.
+### Patrón BFF (Backend For Frontend)
+
+```
+Navegador ──cookie httpOnly──► Servidor React Router ──Authorization: Bearer──► Laravel API
+```
+
+1. El usuario envía el login al servidor de React Router (action de `/login`).
+2. RR llama a `POST /api/v1/auth/login` → Laravel valida y devuelve un **token Sanctum**.
+3. RR guarda el token en SU cookie de sesión (firmada, `httpOnly`).
+4. Cada loader/action de RR llama a Laravel con `Authorization: Bearer {token}`.
+
+Para Laravel, la web es un cliente con token, IGUAL que la app móvil: un solo mecanismo de auth.
+
+> ¿Por qué no "Sanctum SPA" con cookies (`statefulApi()`)? Ese modo existe para cuando el NAVEGADOR llama directo a Laravel. Con SSR habría que reenviar desde Node las cookies, `Origin`/`Referer`, el token CSRF y devolver los `Set-Cookie`: fontanería frágil sin beneficio. Detalle del lado front: `jb-store-fe/ia-docs/03-autenticacion.md`.
+
+❌ **No guardes tokens en `localStorage`**. Cualquier XSS (un script de un paquete npm comprometido, un widget de terceros) los lee y se los lleva. Es el error #1 en SPAs. El BFF lo evita por diseño.
 
 ¿JWT? No lo necesitás. Sanctum resuelve web + móvil. JWT agrega complejidad (revocación, refresh tokens) sin beneficio a esta escala.
 
@@ -54,34 +69,31 @@ class User extends Authenticatable
 }
 ```
 
-**2.2 Auth por cookie para la SPA** en `bootstrap/app.php`:
+**2.2 NO activar `statefulApi()`**. Con BFF todo es Bearer token: no hace falta `EnsureFrontendRequestsAreStateful`, ni `SANCTUM_STATEFUL_DOMAINS`, ni `/sanctum/csrf-cookie`. Menos piezas, menos superficie de error. (Si algún día un frontend del NAVEGADOR llama directo a Laravel, ahí sí se activa.)
+
+**2.3 IP real del cliente** (CRÍTICO con BFF). Todas las requests llegan desde la IP del servidor de React Router → el rate limit por IP bloquearía a TODOS los clientes juntos. El BFF reenvía `X-Forwarded-For`; Laravel tiene que confiar SOLO en la IP del servidor RR:
 
 ```php
+// bootstrap/app.php
 ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->statefulApi();
+    $middleware->trustProxies(at: [env('BFF_IP', '127.0.0.1')]); // + rangos de Cloudflare si aplica (02-seguridad.md)
 })
 ```
 
-`statefulApi()` agrega al grupo `api` el middleware `EnsureFrontendRequestsAreStateful`: si el request viene de un dominio listado en `SANCTUM_STATEFUL_DOMAINS`, Sanctum usa la **sesión con cookie** (y CSRF); si no, busca un **Bearer token**. Así el mismo `auth:sanctum` sirve para web y móvil.
+Nunca `trustProxies(at: '*')` si Laravel es alcanzable desde internet: cualquiera falsificaría su IP. Lo ideal: **Laravel en red privada**, accesible solo desde el servidor RR.
 
-**2.3 `.env`**:
+**2.4 CORS**: con BFF el navegador no llama a Laravel → CORS casi no aplica. Dejá `allowed_origins` vacío o solo con tus dominios. Si una petición del navegador llega directo a la API, es sospechosa.
+
+**2.5 `.env`**:
 
 ```
-SANCTUM_STATEFUL_DOMAINS=jbstore.com,www.jbstore.com,localhost:3000
-SESSION_DOMAIN=.jbstore.com      # local: dejalo vacío o "localhost"
-SESSION_DRIVER=redis             # o database
-SESSION_SECURE_COOKIE=true       # local sin https: false
-SESSION_SAME_SITE=lax
+BFF_IP=10.0.0.5             # IP privada del servidor React Router
+SESSION_DRIVER=array        # la API no usa sesiones (stateless); el admin Filament, si lo usás, sí
 ```
 
-**2.4 CORS**: `php artisan config:publish cors` → en `config/cors.php`:
-- `supports_credentials => true`
-- `allowed_origins` con TUS dominios exactos (nunca `*` con credenciales)
-- `paths` incluye `api/*` y `sanctum/csrf-cookie`
+**2.6 Encaje con la estructura modular**: cada módulo registra sus rutas en su ServiceProvider (ver [00-estructura-modular.md](00-estructura-modular.md)), así que `routes/api.php` queda casi vacío. Borrale la ruta `/user` de ejemplo (el "yo" va en el módulo `Users` como `GET /api/v1/me`) y dejalo solo para rutas sueltas tipo health. O borralo y quitá la línea `api:` de `bootstrap/app.php`.
 
-**2.5 Encaje con la estructura modular**: cada módulo registra sus rutas en su ServiceProvider (ver [00-estructura-modular.md](00-estructura-modular.md)), así que `routes/api.php` queda casi vacío. Borrale la ruta `/user` de ejemplo (el "yo" va en el módulo `Users` como `GET /api/v1/me`) y dejalo solo para rutas sueltas tipo health. O borralo y quitá la línea `api:` de `bootstrap/app.php`.
-
-**2.6 Expiración de tokens** (móvil) en `config/sanctum.php` → `'expiration' => 60 * 24 * 30` (minutos) y programá `sanctum:prune-expired`:
+**2.7 Expiración de tokens** (web y móvil; igualala a la duración de la cookie del BFF, ej. 30 días) en `config/sanctum.php` → `'expiration' => 60 * 24 * 30` (minutos) y programá `sanctum:prune-expired`:
 
 ```php
 // routes/console.php
@@ -90,30 +102,48 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 ### Paso 3 — Flujos
 
-**SPA (web)**:
+**Web (BFF) y móvil — el MISMO flujo**:
 
 ```
-1. GET  /sanctum/csrf-cookie            → setea cookie XSRF-TOKEN
-2. POST /api/v1/auth/login              → header X-XSRF-TOKEN (axios lo hace solo)
-3. Requests siguientes con withCredentials: true → cookie de sesión
-4. POST /api/v1/auth/logout             → invalida sesión
+1. POST /api/v1/auth/login   { email, password, device_name: "web"|"ios"|..., cart_token? }
+   → 200 { token, user }
+2. Requests siguientes: Authorization: Bearer {token}   (+ X-Cart-Token si es guest)
+3. POST /api/v1/auth/logout  → revoca el token actual
 ```
-
-En el login de la SPA usás `Auth::attempt()` + `$request->session()->regenerate()`; NO emitís token.
-
-**Móvil**:
 
 ```php
-$token = $user->createToken($request->device_name, abilities: ['customer'])->plainTextToken;
-// el cliente manda: Authorization: Bearer {token}
-// logout: $request->user()->currentAccessToken()->delete();
+final class LoginController
+{
+    public function __invoke(LoginRequest $request, MergeGuestCartAction $mergeCart): JsonResponse
+    {
+        $user = User::where('email', $request->validated('email'))->first();
+
+        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+            throw ValidationException::withMessages(['email' => 'Credenciales inválidas.']); // 422 genérico
+        }
+
+        if ($cartToken = $request->validated('cart_token')) {
+            $mergeCart->handle($cartToken, $user); // carrito guest → carrito del usuario
+        }
+
+        $token = $user->createToken($request->validated('device_name'), abilities: ['customer'])->plainTextToken;
+
+        return response()->json(['token' => $token, 'user' => new MeResource($user)]);
+    }
+}
+
+// logout
+$request->user()->currentAccessToken()->delete();
 ```
+
+Credenciales inválidas → **422** (no 401): el BFF lo convierte en error de formulario; un 401 lo interpreta como "sesión expirada" y redirige a login.
 
 ### Paso 4 — Checklist del módulo Auth
 
 - [ ] `install:api` corrido y migraciones aplicadas
 - [ ] `HasApiTokens` en `User`
-- [ ] `statefulApi()` + `.env` + CORS configurados
+- [ ] `trustProxies` con la IP del BFF + Laravel en red privada
+- [ ] Login devuelve `{ token, user }` y acepta `cart_token`
 - [ ] Endpoints de la sección 5 (o Fortify)
 - [ ] Rate limiters `login`/`register`/`password` ([02-seguridad.md](02-seguridad.md))
 - [ ] Gates `access-admin` y rol en `users`
@@ -182,9 +212,9 @@ GET  /api/v1/auth/verify-email/{id}/{hash}   signed
 GET  /api/v1/me                    auth:sanctum
 ```
 
-**Laravel Fortify** implementa todo esto headless (registro, login, reset, verificación, 2FA) sin vistas. Recomendado en vez de escribirlo a mano.
+**Laravel Fortify** implementa reset de password, verificación de email y 2FA headless. Ojo: su login/registro está orientado a SESIÓN (cookie). Con BFF, el login y el registro que emiten token conviene escribirlos vos (son ~20 líneas, ver Paso 3) y usar Fortify solo para el resto, o escribir todo a mano.
 
-Al hacer login: `$request->session()->regenerate()` (previene session fixation) y luego `MergeGuestCartAction` (05-carrito.md).
+Al hacer login: emitir token y luego `MergeGuestCartAction` (05-carrito.md). La regeneración de sesión (session fixation) la hace el BFF con su propia cookie.
 
 ## 6. Buenas prácticas
 
@@ -192,8 +222,8 @@ Al hacer login: `$request->session()->regenerate()` (previene session fixation) 
 - **Rate limit en login** por email+IP Y por IP (02-seguridad.md).
 - **Verificación de email** antes de permitir checkout con cuenta (o permitir guest checkout).
 - **Passwords**: `Password::defaults()` en `AppServiceProvider` → `Password::min(8)->uncompromised()` (chequea contra filtraciones conocidas vía HaveIBeenPwned con k-anonymity).
-- **Tokens móviles con expiración** (`config/sanctum.php` → `expiration`) y revocación al cambiar password.
+- **Tokens con expiración** (`config/sanctum.php` → `expiration`) y revocación de TODOS los tokens al cambiar password (`$user->tokens()->delete()`).
 - **Login social**: Laravel Socialite (Google, Facebook). Vincular por email verificado del proveedor.
 - **Re-autenticación** para acciones sensibles (cambiar email/password): pedir password actual.
 - **2FA para admins**: Fortify lo trae.
-- Logout de todas las sesiones al cambiar password: `Auth::logoutOtherDevices($password)` o borrar tokens.
+- Logout de todos los dispositivos: `$user->tokens()->delete()`.
