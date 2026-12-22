@@ -1,7 +1,8 @@
 <?php
 
-use App\Providers\AppServiceProvider;
-
 return [
-    AppServiceProvider::class,
+    App\Providers\AppServiceProvider::class,
+
+    // Add your module service providers here
+    App\Modules\Users\UserServiceProvider::class,
 ];
