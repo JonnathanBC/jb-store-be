@@ -2,6 +2,8 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Enums\UserRole;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class IdentityServiceProvider extends ServiceProvider
@@ -17,7 +19,7 @@ class IdentityServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap services.
-     * migrations, routes, views, events, etc. can be loaded here
+     * migrations, routes, views, events, gates, etc. can be loaded here
      */
     public function boot(): void
     {
@@ -26,5 +28,11 @@ class IdentityServiceProvider extends ServiceProvider
 
         // routes
         $this->loadRoutesFrom(__DIR__ . '/routes/api.php');
+
+        // Gate
+        Gate::define(
+            'access-admin',
+            static fn ($user): bool => ($user->role ?? null) === UserRole::Admin,
+        );
     }
 }

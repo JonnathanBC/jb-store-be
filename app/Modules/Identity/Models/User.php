@@ -3,6 +3,8 @@
 namespace App\Modules\Models\Identity;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use App\Modules\Identity\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -27,6 +29,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
     }
 }
