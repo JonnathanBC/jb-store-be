@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Users;
+namespace App\Modules\Identity;
 
 use Illuminate\Support\ServiceProvider;
 
-class UserServiceProvider extends ServiceProvider
+class IdentityServiceProvider extends ServiceProvider
 {
     /**
      * Register services.

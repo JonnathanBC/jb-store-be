@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Users\Http\Controllers;
+namespace App\Modules\Identity\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 
