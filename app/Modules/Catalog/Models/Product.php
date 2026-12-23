@@ -2,9 +2,13 @@
 
 namespace App\Modules\Catalog\Models;
 
+use App\Modules\Catalog\Database\Factories\ProductFactory;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 #[Fillable([
     'sku',
@@ -16,10 +20,11 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
     'base_price',
     'price'
 ])]
+#[UseFactory(ProductFactory::class)]
 class Product extends Model
 {
-    //
-    use HasUuids;
+    /** @use HasFactory<ProductFactory> */
+    use HasUuids, HasFactory;
 
     protected $keyType = 'string';
     public $incrementing = false;

@@ -20,7 +20,7 @@ class CatalogServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // migrations
-        $this->loadMigrationsFrom(__DIR__ . '/database/migrations');
+        $this->loadMigrationsFrom(__DIR__ . '/Database/migrations');
 
         // routes
         $this->loadRoutesFrom(__DIR__ . '/routes/api.php');
