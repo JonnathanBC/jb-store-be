@@ -24,7 +24,8 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $attributes = User::factory()->raw([
-            'name' => 'Test User',
+            'first_name' => 'Test',
+            'last_name' => 'User',
             'email' => 'test@example.com',
             'password' => Hash::make('password'),
         ]);

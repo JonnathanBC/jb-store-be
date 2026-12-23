@@ -3,6 +3,8 @@
 namespace App\Modules\Identity;
 
 use App\Modules\Identity\Enums\UserRole;
+use App\Modules\Identity\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,12 +29,14 @@ class IdentityServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__ . '/Database/migrations');
 
         // routes
-        $this->loadRoutesFrom(__DIR__ . '/routes/api.php');
+        Route::middleware('api')
+            ->prefix('api')
+            ->group(__DIR__ . '/routes/api.php');
 
         // Gate
         Gate::define(
             'access-admin',
-            static fn ($user): bool => ($user->role ?? null) === UserRole::Admin,
+            static fn (?User $user): bool => $user !== null && $user->role === UserRole::Admin,
         );
     }
 }

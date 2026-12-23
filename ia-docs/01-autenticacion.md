@@ -140,14 +140,14 @@ Credenciales inválidas → **422** (no 401): el BFF lo convierte en error de fo
 
 ### Paso 4 — Checklist del módulo Auth
 
-- [ ] `install:api` corrido y migraciones aplicadas
-- [ ] `HasApiTokens` en `User`
+- [x] `install:api` corrido y migraciones aplicadas
+- [x] `HasApiTokens` en `User`
 - [ ] `trustProxies` con la IP del BFF + Laravel en red privada
-- [ ] Login devuelve `{ token, user }` y acepta `cart_token`
+- [x] Login devuelve `{ token, user }` y acepta `cart_token`
 - [ ] Endpoints de la sección 5 (o Fortify)
 - [ ] Rate limiters `login`/`register`/`password` ([02-seguridad.md](02-seguridad.md))
-- [ ] Gates `access-admin` y rol en `users`
-- [ ] Tests: login ok, login fallido, 429 tras N intentos, ruta `/me` sin auth → 401, admin sin rol → 403
+- [x] Gates `access-admin` y rol en `users`
+- [] Tests: login ok, login fallido, 429 tras N intentos, ruta `/me` sin auth → 401, admin sin rol → 403
 
 ## 3. Tres tipos de rutas
 

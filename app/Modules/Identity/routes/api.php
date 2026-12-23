@@ -1,12 +1,12 @@
 <?php
 
+use App\Modules\Identity\Http\Controllers\AuthController;
+
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api')
-    ->middleware('api')
-    ->group(function () {
-        Route::get('/users', [\App\Modules\Identity\Http\Controllers\UserController::class, 'index']);
-    });
+Route::prefix('auth')->name('identity.auth.')->group(function (): void {
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+});
 
 // Admin
 // Route::prefix('api/admin')
