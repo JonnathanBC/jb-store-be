@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Modules\Catalog\Models\Product;
-use App\Modules\Identity\Enums\UserRole;
 use App\Modules\Identity\Models\User;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
