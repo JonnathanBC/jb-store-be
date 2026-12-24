@@ -5,10 +5,12 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Actions\LoginAction;
 use App\Modules\Identity\Actions\RegisterAction;
+use App\Modules\Identity\Actions\ResetPasswordAction;
 use App\Modules\Identity\Actions\SendPasswordResetLinkAction;
 use App\Modules\Identity\Http\Requests\ForgotPasswordRequest;
 use App\Modules\Identity\Http\Requests\LoginRequest;
 use App\Modules\Identity\Http\Requests\RegisterRequest;
+use App\Modules\Identity\Http\Requests\ResetPasswordRequest;
 use App\Modules\Identity\Http\Resources\MeResource;
 
 use Illuminate\Http\JsonResponse;
@@ -78,5 +80,17 @@ final class AuthController extends Controller
     ): JsonResponse {
         $action->handle((string) $request->validated('email'));
         return $this->success(['status' => 'sent'], 202);
+    }
+
+    public function resetPassword(
+        ResetPasswordRequest $request,
+        ResetPasswordAction $action,
+    ): JsonResponse {
+        /** @var array{token: string, email: string, password: string} $payload */
+        $payload = $request->validated();
+
+        $action->handle($payload);
+
+        return $this->success(['status' => 'reset'], 200);
     }
 }

@@ -18,6 +18,10 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
         ->middleware('throttle:password')
         ->name('forgot-password');
 
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->middleware('throttle:password')
+        ->name('reset-password');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
     });
