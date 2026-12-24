@@ -35,12 +35,10 @@ final class LoginTest extends TestCase
         $response
             ->assertOk()
             ->assertJsonStructure([
-                'data' => [
-                    'token',
-                    'user' => ['id', 'email', 'first_name', 'last_name', 'role'],
-                ],
+                'token',
+                'user' => ['id', 'email', 'first_name', 'last_name', 'role'],
             ])
-            ->assertJsonPath('data.user.email', 'ana@example.com');
+            ->assertJsonPath('user.email', 'ana@example.com');
 
         $this->assertDatabaseHas('personal_access_tokens', [
             'tokenable_id' => $user->id,

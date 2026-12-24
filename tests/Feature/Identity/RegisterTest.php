@@ -40,22 +40,19 @@ final class RegisterTest extends TestCase
         $response
             ->assertStatus(201)
             ->assertJsonStructure([
-                'message',
-                'data' => [
-                    'token',
-                    'user' => [
-                        'id',
-                        'first_name',
-                        'last_name',
-                        'email',
-                        'role',
-                    ],
+                'token',
+                'user' => [
+                    'id',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'role',
                 ],
             ])
-            ->assertJsonPath('data.user.email', 'ana@example.com')
-            ->assertJsonPath('data.user.first_name', 'Ana')
-            ->assertJsonPath('data.user.last_name', 'Pérez')
-            ->assertJsonPath('data.user.role', UserRole::Customer->value);
+            ->assertJsonPath('user.email', 'ana@example.com')
+            ->assertJsonPath('user.first_name', 'Ana')
+            ->assertJsonPath('user.last_name', 'Pérez')
+            ->assertJsonPath('user.role', UserRole::Customer->value);
 
         $this->assertDatabaseHas('users', [
             'email' => 'ana@example.com',
