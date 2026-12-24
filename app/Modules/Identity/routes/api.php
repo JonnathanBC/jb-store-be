@@ -14,6 +14,10 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
         ->middleware('throttle:register')
         ->name('register');
 
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
+        ->middleware('throttle:password')
+        ->name('forgot-password');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
     });

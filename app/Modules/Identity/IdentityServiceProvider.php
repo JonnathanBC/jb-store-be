@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -46,6 +47,14 @@ class IdentityServiceProvider extends ServiceProvider
         // throttling
         RateLimiter::for('register', fn (Request $request) => $this->authLimits($request, 'register'));
         RateLimiter::for('login', fn (Request $request) => $this->authLimits($request, 'login'));
+        RateLimiter::for('password', fn (Request $request) => $this->authLimits($request, 'password'));
+
+        ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
+            $frontendUrl = rtrim((string) config('app.frontend_url', 'http://localhost:3000'), '/');
+            $email = urlencode((string) $notifiable->getEmailForPasswordReset());
+
+            return "{$frontendUrl}/reset-password?token={$token}&email={$email}";
+        });
     }
 
     private function authLimits(Request $request, string $name): array
