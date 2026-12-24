@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Http\Controllers\AuthController;
+use App\Modules\Identity\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->name('identity.auth.')->group(function (): void {
@@ -15,6 +16,12 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
+    });
+});
+
+Route::prefix('users')->name('identity.users.')->group(function (): void {
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('me', [ProfileController::class, 'me']);
     });
 });
 
