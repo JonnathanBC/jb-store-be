@@ -205,11 +205,11 @@ Policies vs `can:` en rutas: ver sección 12 de [00-estructura-modular.md](00-es
 ```
 [x] POST /api/v1/auth/login            throttle:login
 [x] POST /api/v1/auth/register         throttle:register
-[] POST /api/v1/auth/logout           auth:sanctum
+[x] POST /api/v1/auth/logout           auth:sanctum
+[] GET  /api/v1/me                    auth:sanctum
 [] POST /api/v1/auth/forgot-password  throttle:password
 [] POST /api/v1/auth/reset-password   throttle:password
 [] GET  /api/v1/auth/verify-email/{id}/{hash}   signed
-[] GET  /api/v1/me                    auth:sanctum
 ```
 
 **Laravel Fortify** implementa reset de password, verificación de email y 2FA headless. Ojo: su login/registro está orientado a SESIÓN (cookie). Con BFF, el login y el registro que emiten token conviene escribirlos vos (son ~20 líneas, ver Paso 3) y usar Fortify solo para el resto, o escribir todo a mano.

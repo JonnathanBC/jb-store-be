@@ -1,7 +1,6 @@
 <?php
 
 use App\Modules\Identity\Http\Controllers\AuthController;
-
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->name('identity.auth.')->group(function (): void {
@@ -13,6 +12,10 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:register')
         ->name('register');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout']);
+    });
 });
 
 // Admin

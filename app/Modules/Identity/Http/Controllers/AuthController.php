@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\Requests\RegisterRequest;
 use App\Modules\Identity\Http\Resources\MeResource;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 final class AuthController extends Controller
 {
@@ -51,6 +52,21 @@ final class AuthController extends Controller
         return $this->created([
             'token' => $result->token,
             'user' => new MeResource($result->user),
-        ], 'Usuario registrado correctamente.');
+        ]);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user) {
+            $token = $user->currentAccessToken();
+
+            if ($token && method_exists($token, 'delete')) {
+                $token->delete();
+            }
+        }
+
+        return $this->success(['revoked' => true]);
     }
 }
