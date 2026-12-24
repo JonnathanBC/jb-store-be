@@ -32,4 +32,25 @@ final class AuthController extends Controller
             'user' => new MeResource($result->user),
         ]);
     }
+
+    public function register(RegisterRequest $request, RegisterAction $registerAction): JsonResponse
+    {
+        $validated = $request->validated();
+
+        $deviceName = $validated['device_name']
+            ?? ($request->userAgent() ? str($request->userAgent())->limit(80, '')->toString() : 'web');
+
+        $result = $registerAction->handle(
+            email: (string) $validated['email'],
+            password: (string) $validated['password'],
+            deviceName: (string) $deviceName,
+            first_name: (string) $validated['first_name'],
+            last_name: (string) $validated['last_name'],
+        );
+
+        return $this->created([
+            'token' => $result->token,
+            'user' => new MeResource($result->user),
+        ], 'Usuario registrado correctamente.');
+    }
 }
