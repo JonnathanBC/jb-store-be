@@ -44,10 +44,16 @@ class IdentityServiceProvider extends ServiceProvider
         );
 
         // throttling
-        RateLimiter::for('login', static function (Request $request): Limit {
-            $email = strtolower(trim((string) $request->input('email', '')));
-
-            return Limit::perMinute(5)->by($email . '|' . $request->ip());
-        });
+        RateLimiter::for('login', fn (Request $request) => $this->authLimits($request, 'login'));
     }
+
+    private function authLimits(Request $request, string $name): array
+{
+    $email = mb_strtolower(trim((string) $request->input('email', '')));
+
+    return [
+        Limit::perMinute(5)->by("{$name}-email:{$email}|{$request->ip()}"),
+        Limit::perMinute(20)->by("{$name}-ip:{$request->ip()}"),
+    ];
+}
 }
