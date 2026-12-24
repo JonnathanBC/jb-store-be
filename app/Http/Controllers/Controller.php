@@ -10,24 +10,7 @@ abstract class Controller
 {
     protected function created(mixed $data, array $headers = [], ?string $message = null): JsonResponse
     {
-        if ($data instanceof JsonResource) {
-            $response = $data
-                ->response()
-                ->setStatusCode(201)
-                ->withHeaders($headers);
-
-            if ($message !== null) {
-                $response->header('X-Message', $message);
-            }
-
-            return $response;
-        }
-
-        if ($data instanceof Arrayable) {
-            $data = $data->toArray();
-        }
-
-        $response = response()->json($data, 201, $headers);
+        $response = $this->jsonResponse($data, 201, $headers);
 
         if ($message !== null) {
             $response->header('X-Message', $message);
@@ -38,14 +21,14 @@ abstract class Controller
 
     protected function success(mixed $data, int $status = 200, array $headers = []): JsonResponse
     {
-        if ($data instanceof JsonResource) {
-            return $data
-                ->response()
-                ->setStatusCode($status)
-                ->withHeaders($headers);
-        }
+        return $this->jsonResponse($data, $status, $headers);
+    }
 
-        if ($data instanceof Arrayable) {
+    private function jsonResponse(mixed $data, int $status, array $headers): JsonResponse
+    {
+        if ($data instanceof JsonResource) {
+            $data = $data->resolve(request());
+        } elseif ($data instanceof Arrayable) {
             $data = $data->toArray();
         }
 

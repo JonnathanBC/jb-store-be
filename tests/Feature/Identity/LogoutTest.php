@@ -14,7 +14,7 @@ final class LogoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const LOGOUT_ENDPOINT = '/api/auth/logout';
+    private const LOGOUT_ENDPOINT = '/api/v1/auth/logout';
 
     public function test_logout_revokes_current_bearer_token_and_removes_it_from_database(): void
     {

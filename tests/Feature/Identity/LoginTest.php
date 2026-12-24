@@ -16,7 +16,7 @@ final class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const LOGIN_ENDPOINT = '/api/auth/login';
+    private const LOGIN_ENDPOINT = '/api/v1/auth/login';
 
     public function test_login_issues_bearer_token_for_valid_credentials(): void
     {

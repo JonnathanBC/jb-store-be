@@ -34,7 +34,7 @@ class IdentityServiceProvider extends ServiceProvider
 
         // routes
         Route::middleware('api')
-            ->prefix('api')
+            ->prefix('api/v1')
             ->group(__DIR__ . '/routes/api.php');
 
         // Gate

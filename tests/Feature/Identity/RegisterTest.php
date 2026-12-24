@@ -17,7 +17,7 @@ final class RegisterTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const REGISTER_ENDPOINT = '/api/auth/register';
+    private const REGISTER_ENDPOINT = '/api/v1/auth/register';
 
     protected function setUp(): void
     {
