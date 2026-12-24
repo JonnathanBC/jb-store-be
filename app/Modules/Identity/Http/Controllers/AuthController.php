@@ -4,11 +4,14 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Actions\LoginAction;
+use App\Modules\Identity\Actions\RegisterAction;
 use App\Modules\Identity\Http\Requests\LoginRequest;
+use App\Modules\Identity\Http\Requests\RegisterRequest;
 use App\Modules\Identity\Http\Resources\MeResource;
+
 use Illuminate\Http\JsonResponse;
 
-class AuthController extends Controller
+final class AuthController extends Controller
 {
 
     public function login(LoginRequest $request, LoginAction $loginAction): JsonResponse
@@ -24,10 +27,9 @@ class AuthController extends Controller
             deviceName: $deviceName,
         );
 
-        return response()->json([
-            'token_type' => 'Bearer',
-            'token' => $result['token'],
-            'user' => new MeResource($result['user']),
+        return $this->success([
+            'token' => $result->token,
+            'user' => new MeResource($result->user),
         ]);
     }
 }

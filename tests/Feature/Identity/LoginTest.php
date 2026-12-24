@@ -18,7 +18,7 @@ final class LoginTest extends TestCase
     {
         $user = User::factory()->create([
             'email' => 'ana@example.com',
-            'password' => Hash::make('Secret123!'),
+            'password' => 'Secret123!',
             'role' => UserRole::Customer,
         ]);
 
@@ -31,10 +31,12 @@ final class LoginTest extends TestCase
         $response
             ->assertOk()
             ->assertJsonStructure([
-                'token_type',
-                'token',
-                'user' => ['id', 'email', 'name', 'role']
-            ]);
+                'data' => [
+                    'token',
+                    'user' => ['id', 'email', 'first_name', 'last_name', 'role'],
+                ],
+            ])
+            ->assertJsonPath('data.user.email', 'ana@example.com');
 
         $this->assertDatabaseHas('personal_access_tokens', [
             'tokenable_id' => $user->id,

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Actions;
 
+use App\Modules\Identity\DTOs\AuthResultData;
 use App\Modules\Identity\Models\User;
 
 use Illuminate\Support\Facades\Hash;
@@ -10,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 class LoginAction
 {
 
-    public function handle(string $email, string $password, string $deviceName): array
+    public function handle(string $email, string $password, string $deviceName): AuthResultData
     {
         $normalizedEmail = strtolower(trim($email));
 
@@ -29,10 +30,6 @@ class LoginAction
 
         $token = $user->createToken($resolvedDevice, abilities: ['customer'])->plainTextToken;
 
-        return [
-            'user' => $user,
-            'token' => $token,
-        ];
-
+        return new AuthResultData(user: $user, token: $token);
     }
 }
