@@ -7,12 +7,13 @@ use App\Modules\Identity\Actions\LoginAction;
 use App\Modules\Identity\Actions\RegisterAction;
 use App\Modules\Identity\Actions\ResetPasswordAction;
 use App\Modules\Identity\Actions\SendPasswordResetLinkAction;
+use App\Modules\Identity\Actions\VerifyEmailAction;
 use App\Modules\Identity\Http\Requests\ForgotPasswordRequest;
 use App\Modules\Identity\Http\Requests\LoginRequest;
 use App\Modules\Identity\Http\Requests\RegisterRequest;
 use App\Modules\Identity\Http\Requests\ResetPasswordRequest;
 use App\Modules\Identity\Http\Resources\MeResource;
-
+use App\Modules\Identity\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -92,5 +93,20 @@ final class AuthController extends Controller
         $action->handle($payload);
 
         return $this->success(['status' => 'reset'], 200);
+    }
+
+    public function verifyEmail(
+        int $id,
+        string $hash,
+        VerifyEmailAction $action,
+    ): JsonResponse {
+        /** @var User $user */
+        $user = User::query()->findOrFail($id);
+
+        $verifiedNow = $action->handle($user, $hash);
+
+        return $this->success([
+            'status' => $verifiedNow ? 'verified' : 'already_verified',
+        ], 200);
     }
 }

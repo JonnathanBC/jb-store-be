@@ -22,6 +22,10 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
         ->middleware('throttle:password')
         ->name('reset-password');
 
+    Route::get('/verify-email/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:verification'])
+        ->name('verify-email');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
     });
