@@ -9,6 +9,7 @@ use App\Modules\Identity\Models\User;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
@@ -34,6 +35,7 @@ final class RegisterTest extends TestCase
                 'last_name' => '  Pérez  ',
                 'email' => '  ANA@EXAMPLE.COM  ',
                 'password' => 'Secret123!',
+                'password_confirmation' => 'Secret123!',
                 'device_name' => 'samsung-s24',
             ]);
 
@@ -97,6 +99,7 @@ final class RegisterTest extends TestCase
             'last_name' => 'User',
             'email' => 'same@example.com',
             'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
         ];
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
