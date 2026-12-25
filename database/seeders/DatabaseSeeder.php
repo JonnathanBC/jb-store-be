@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Modules\Catalog\Models\Product;
-use App\Modules\Identity\Enums\UserRole;
 use App\Modules\Identity\Models\User;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -24,7 +23,8 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $attributes = User::factory()->raw([
-            'name' => 'Test User',
+            'first_name' => 'Test',
+            'last_name' => 'User',
             'email' => 'test@example.com',
             'password' => Hash::make('password'),
         ]);

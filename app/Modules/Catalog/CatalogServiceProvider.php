@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog;
 
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class CatalogServiceProvider extends ServiceProvider
@@ -24,5 +25,10 @@ class CatalogServiceProvider extends ServiceProvider
 
         // routes
         $this->loadRoutesFrom(__DIR__ . '/routes/api.php');
+
+        // routes
+        Route::middleware('api')
+            ->prefix('api/v1')
+            ->group(__DIR__ . '/routes/api.php');
     }
 }

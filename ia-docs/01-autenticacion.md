@@ -140,14 +140,14 @@ Credenciales inválidas → **422** (no 401): el BFF lo convierte en error de fo
 
 ### Paso 4 — Checklist del módulo Auth
 
-- [ ] `install:api` corrido y migraciones aplicadas
-- [ ] `HasApiTokens` en `User`
-- [ ] `trustProxies` con la IP del BFF + Laravel en red privada
-- [ ] Login devuelve `{ token, user }` y acepta `cart_token`
-- [ ] Endpoints de la sección 5 (o Fortify)
-- [ ] Rate limiters `login`/`register`/`password` ([02-seguridad.md](02-seguridad.md))
-- [ ] Gates `access-admin` y rol en `users`
-- [ ] Tests: login ok, login fallido, 429 tras N intentos, ruta `/me` sin auth → 401, admin sin rol → 403
+- [x] `install:api` corrido y migraciones aplicadas
+- [x] `HasApiTokens` en `User`
+- [ ] `trustProxies` con la IP del BFF + Laravel en red privada (02-seguridad.md y revisar antes de producción)
+- [x] Login devuelve `{ token, user }`.
+- [] Endpoints de la sección 5 (o Fortify)
+- [x] Rate limiters `login`/`register`/`password` ([02-seguridad.md](02-seguridad.md))
+- [x] Gates `access-admin` y rol en `users`
+- [x] Tests: login ok, login fallido, 429 tras N intentos, ruta `/me` sin auth → 401, admin sin rol → 403
 
 ## 3. Tres tipos de rutas
 
@@ -203,13 +203,13 @@ Policies vs `can:` en rutas: ver sección 12 de [00-estructura-modular.md](00-es
 ## 5. Endpoints de auth
 
 ```
-POST /api/v1/auth/register         throttle:register
-POST /api/v1/auth/login            throttle:login
-POST /api/v1/auth/logout           auth:sanctum
-POST /api/v1/auth/forgot-password  throttle:password
-POST /api/v1/auth/reset-password   throttle:password
-GET  /api/v1/auth/verify-email/{id}/{hash}   signed
-GET  /api/v1/me                    auth:sanctum
+[x] POST /api/v1/auth/login            throttle:login
+[x] POST /api/v1/auth/register         throttle:register
+[x] POST /api/v1/auth/logout           auth:sanctum
+[x] GET  /api/v1/me                     auth:sanctum
+[x] POST /api/v1/auth/forgot-password  throttle:password
+[x] POST /api/v1/auth/reset-password   throttle:password
+[] GET  /api/v1/auth/verify-email/{id}/{hash}   signed
 ```
 
 **Laravel Fortify** implementa reset de password, verificación de email y 2FA headless. Ojo: su login/registro está orientado a SESIÓN (cookie). Con BFF, el login y el registro que emiten token conviene escribirlos vos (son ~20 líneas, ver Paso 3) y usar Fortify solo para el resto, o escribir todo a mano.
