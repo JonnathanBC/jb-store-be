@@ -18,7 +18,7 @@ class ProductController extends Controller
             ->latest()
             ->paginate(20);
 
-        return response()->json($products);
+        return $this->success($products);
     }
 
     public function show(Product $product): JsonResponse
