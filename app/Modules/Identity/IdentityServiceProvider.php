@@ -60,7 +60,7 @@ class IdentityServiceProvider extends ServiceProvider
             return "{$frontendUrl}/reset-password?token={$token}&email={$email}";
         });
 
-        // verify email
+        // TODO: revisar al implementar la ruta ( verify email )
         VerifyEmail::createUrlUsing(function (object $notifiable): string {
             return URL::temporarySignedRoute(
                 'identity.auth.verify-email',

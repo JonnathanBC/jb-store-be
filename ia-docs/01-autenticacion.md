@@ -2,11 +2,11 @@
 
 ## 1. Elegir el mecanismo
 
-| Cliente | Mecanismo | Por qué |
-|---|---|---|
-| Web (`jb-store-fe`, React Router con SSR) | **Sanctum API tokens vía BFF** | Quien llama a Laravel es el SERVIDOR de React Router, no el navegador. El token vive en la cookie `httpOnly` de ese servidor: el JS del navegador nunca lo ve |
-| App móvil | **Sanctum API tokens** | No hay cookies de navegador |
-| Integraciones de terceros (ERP, courier) | Sanctum tokens con *abilities* limitadas | Permisos acotados por token |
+| Cliente                                   | Mecanismo                                | Por qué                                                                                                                                                       |
+| ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web (`jb-store-fe`, React Router con SSR) | **Sanctum API tokens vía BFF**           | Quien llama a Laravel es el SERVIDOR de React Router, no el navegador. El token vive en la cookie `httpOnly` de ese servidor: el JS del navegador nunca lo ve |
+| App móvil                                 | **Sanctum API tokens**                   | No hay cookies de navegador                                                                                                                                   |
+| Integraciones de terceros (ERP, courier)  | Sanctum tokens con _abilities_ limitadas | Permisos acotados por token                                                                                                                                   |
 
 ### Patrón BFF (Backend For Frontend)
 
@@ -41,20 +41,20 @@ Qué hace, verificado en `vendor/laravel/framework/src/Illuminate/Foundation/Con
 
 1. **Instala Sanctum** → `composer require laravel/sanctum:^4.0`.
 2. **Publica la config y la migración** de Sanctum (solo si no estaban):
-   - `config/sanctum.php`
-   - migración `create_personal_access_tokens_table` → tabla donde viven los tokens (app móvil / terceros).
+    - `config/sanctum.php`
+    - migración `create_personal_access_tokens_table` → tabla donde viven los tokens (app móvil / terceros).
 3. **Crea `routes/api.php`** con una ruta de ejemplo `GET /user` protegida por `auth:sanctum`. Si ya existe, no lo pisa (salvo `--force`).
 4. **Registra el archivo en `bootstrap/app.php`** → agrega `api: __DIR__.'/../routes/api.php'` en `withRouting`. Todo lo que vaya ahí queda con prefijo `/api` y grupo de middleware `api`.
 5. **Pregunta si correr `migrate`** (`--without-migration-prompt` para saltear la pregunta).
 
 Opciones:
 
-| Flag | Efecto |
-|---|---|
-| `--passport` | Instala Passport (OAuth2 completo) en vez de Sanctum. NO lo necesitás: es para cuando OTRAS apps se loguean con tu cuenta ("Login con JB Store") |
-| `--force` | Sobrescribe `routes/api.php` si existe |
-| `--without-migration-prompt` | No pregunta por migrar |
-| `--composer=` | Ruta al binario de Composer |
+| Flag                         | Efecto                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--passport`                 | Instala Passport (OAuth2 completo) en vez de Sanctum. NO lo necesitás: es para cuando OTRAS apps se loguean con tu cuenta ("Login con JB Store") |
+| `--force`                    | Sobrescribe `routes/api.php` si existe                                                                                                           |
+| `--without-migration-prompt` | No pregunta por migrar                                                                                                                           |
+| `--composer=`                | Ruta al binario de Composer                                                                                                                      |
 
 ### Paso 2 — Lo que `install:api` NO hace (y tenés que hacer vos)
 
@@ -144,7 +144,7 @@ Credenciales inválidas → **422** (no 401): el BFF lo convierte en error de fo
 - [x] `HasApiTokens` en `User`
 - [ ] `trustProxies` con la IP del BFF + Laravel en red privada (02-seguridad.md y revisar antes de producción)
 - [x] Login devuelve `{ token, user }`.
-- [] Endpoints de la sección 5 (o Fortify)
+- [x] Endpoints de la sección 5 (o Fortify)
 - [x] Rate limiters `login`/`register`/`password` ([02-seguridad.md](02-seguridad.md))
 - [x] Gates `access-admin` y rol en `users`
 - [x] Tests: login ok, login fallido, 429 tras N intentos, ruta `/me` sin auth → 401, admin sin rol → 403
@@ -173,6 +173,7 @@ Route::prefix('api/v1/admin')->middleware(['api', 'auth:sanctum', 'can:access-ad
 ### Admin: ¿mismo login o separado?
 
 Mismo modelo `User`, mismo login, pero:
+
 - El acceso se decide por **rol/permiso** (`can:access-admin`), no por "tiene un flag en el front".
 - Recomendado a futuro: panel admin en **subdominio distinto** (`admin.jbstore.com`) con su propia cookie de sesión y **2FA obligatorio** para admins.
 - Si querés un panel rápido: **Filament** encaja perfecto como módulo `Admin` y ahorra semanas.
@@ -209,7 +210,7 @@ Policies vs `can:` en rutas: ver sección 12 de [00-estructura-modular.md](00-es
 [x] GET  /api/v1/me                     auth:sanctum
 [x] POST /api/v1/auth/forgot-password  throttle:password
 [x] POST /api/v1/auth/reset-password   throttle:password
-[] GET  /api/v1/auth/verify-email/{id}/{hash}   signed
+[] GET  /api/v1/auth/verify-email/{id}/{hash}   signed ( revisar si es necesario por ahora queda sin está ruta )
 ```
 
 **Laravel Fortify** implementa reset de password, verificación de email y 2FA headless. Ojo: su login/registro está orientado a SESIÓN (cookie). Con BFF, el login y el registro que emiten token conviene escribirlos vos (son ~20 líneas, ver Paso 3) y usar Fortify solo para el resto, o escribir todo a mano.
@@ -218,12 +219,12 @@ Al hacer login: emitir token y luego `MergeGuestCartAction` (05-carrito.md). La 
 
 ## 6. Buenas prácticas
 
-- **Mensajes genéricos**: "Credenciales inválidas", nunca "Ese email no existe" (enumeración de usuarios). Mismo para forgot-password: "Si el email existe, te enviamos un link".
-- **Rate limit en login** por email+IP Y por IP (02-seguridad.md).
-- **Verificación de email** antes de permitir checkout con cuenta (o permitir guest checkout).
-- **Passwords**: `Password::defaults()` en `AppServiceProvider` → `Password::min(8)->uncompromised()` (chequea contra filtraciones conocidas vía HaveIBeenPwned con k-anonymity).
-- **Tokens con expiración** (`config/sanctum.php` → `expiration`) y revocación de TODOS los tokens al cambiar password (`$user->tokens()->delete()`).
-- **Login social**: Laravel Socialite (Google, Facebook). Vincular por email verificado del proveedor.
-- **Re-autenticación** para acciones sensibles (cambiar email/password): pedir password actual.
-- **2FA para admins**: Fortify lo trae.
-- Logout de todos los dispositivos: `$user->tokens()->delete()`.
+[x] **Mensajes genéricos**: "Credenciales inválidas", nunca "Ese email no existe" (enumeración de usuarios). Mismo para forgot-password: "Si el email existe, te enviamos un link".
+[x] **Rate limit en login** por email+IP Y por IP (02-seguridad.md).
+[] **Verificación de email** antes de permitir checkout con cuenta (o permitir guest checkout - Revisar al implementar ruta ).
+[] **Passwords**: `Password::defaults()` en `AppServiceProvider` → `Password::min(8)->uncompromised()` (chequea contra filtraciones conocidas vía HaveIBeenPwned con k-anonymity).
+[] **Tokens con expiración** (`config/sanctum.php` → `expiration`) y revocación de TODOS los tokens al cambiar password (`$user->tokens()->delete()`).
+[] **Login social**: Laravel Socialite (Google, Facebook). Vincular por email verificado del proveedor.
+[] **Re-autenticación** para acciones sensibles (cambiar email/password): pedir password actual.
+[] **2FA para admins**: Fortify lo trae.
+[] Logout de todos los dispositivos: `$user->tokens()->delete()`.

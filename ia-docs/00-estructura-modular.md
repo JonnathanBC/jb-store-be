@@ -22,19 +22,19 @@ Esto es un **monolito modular**: un solo deploy, una sola DB, pero con fronteras
 
 ## 2. Módulos propuestos
 
-| Módulo | Responsabilidad | Tablas principales |
-|---|---|---|
-| `Shared` | Cosas transversales: `Money`, enums base, traits, helpers | — |
-| `Users` | Usuarios, perfil, roles | `users`, `roles` (si aplica) |
-| `Auth` | Login, registro, reset password, verificación email | `personal_access_tokens`, `password_reset_tokens` |
-| `Catalog` | Productos, categorías, marcas, variantes, imágenes | `products`, `categories`, `product_variants`, ... |
-| `Inventory` | Stock y reservas | `stock_reservations` (stock vive en variantes al inicio) |
-| `Cart` | Carritos guest/usuario | `carts`, `cart_items` |
-| `Addresses` | Direcciones del cliente, geografía Ecuador | `addresses`, `provinces`, `cantons`, `parishes` |
-| `Orders` | Órdenes, ítems, estados | `orders`, `order_items`, `order_status_history` |
-| `Payments` | Pasarela, intentos de pago, webhooks | `payments`, `payment_webhook_events` |
-| `Shipping` | Métodos y costos de envío (después) | `shipping_methods`, `shipments` |
-| `Admin` | (opcional) dashboards/reportes que cruzan módulos | — |
+| Módulo      | Responsabilidad                                           | Tablas principales                                       |
+| ----------- | --------------------------------------------------------- | -------------------------------------------------------- |
+| `Shared`    | Cosas transversales: `Money`, enums base, traits, helpers | —                                                        |
+| `Users`     | Usuarios, perfil, roles                                   | `users`, `roles` (si aplica)                             |
+| `Auth`      | Login, registro, reset password, verificación email       | `personal_access_tokens`, `password_reset_tokens`        |
+| `Catalog`   | Productos, categorías, marcas, variantes, imágenes        | `products`, `categories`, `product_variants`, ...        |
+| `Inventory` | Stock y reservas                                          | `stock_reservations` (stock vive en variantes al inicio) |
+| `Cart`      | Carritos guest/usuario                                    | `carts`, `cart_items`                                    |
+| `Addresses` | Direcciones del cliente, geografía Ecuador                | `addresses`, `provinces`, `cantons`, `parishes`          |
+| `Orders`    | Órdenes, ítems, estados                                   | `orders`, `order_items`, `order_status_history`          |
+| `Payments`  | Pasarela, intentos de pago, webhooks                      | `payments`, `payment_webhook_events`                     |
+| `Shipping`  | Métodos y costos de envío (después)                       | `shipping_methods`, `shipments`                          |
+| `Admin`     | (opcional) dashboards/reportes que cruzan módulos         | —                                                        |
 
 > ¿`Products` y `Categories` separados o juntos en `Catalog`? Recomiendo **`Catalog`**: categorías, productos y variantes cambian juntos y siempre se consultan juntos. Separarlos te obliga a cruzar fronteras todo el tiempo. Un módulo = un **contexto de negocio**, no una tabla.
 
@@ -364,12 +364,12 @@ Event::listen(OrderPaid::class, SendOrderConfirmationEmail::class);
 
 Acá hay una confusión MUY común, y es buena pregunta. **No son cosas opuestas**: el middleware `can:` usa el MISMO sistema de Gates/Policies. La diferencia es **DÓNDE** y **CON QUÉ granularidad** chequeás.
 
-| | Gate en ruta (`can:manage-products`) | Policy por recurso (`can:update,product` / `Gate::authorize`) |
-|---|---|---|
-| Pregunta | "¿Este usuario puede entrar a esta zona?" | "¿Este usuario puede hacer X sobre ESTE registro?" |
-| Necesita el modelo | No | Sí |
-| Ejemplo | Admin del panel, gestionar banners/covers | Ver MI orden, cancelar MI orden |
-| Dónde | Grupo de rutas | Controller / FormRequest / ruta con model binding |
+|                    | Gate en ruta (`can:manage-products`)      | Policy por recurso (`can:update,product` / `Gate::authorize`) |
+| ------------------ | ----------------------------------------- | ------------------------------------------------------------- |
+| Pregunta           | "¿Este usuario puede entrar a esta zona?" | "¿Este usuario puede hacer X sobre ESTE registro?"            |
+| Necesita el modelo | No                                        | Sí                                                            |
+| Ejemplo            | Admin del panel, gestionar banners/covers | Ver MI orden, cancelar MI orden                               |
+| Dónde              | Grupo de rutas                            | Controller / FormRequest / ruta con model binding             |
 
 **Usá ambos, en capas:**
 
@@ -444,6 +444,7 @@ GET /api/v1/products?category=camisetas&min_price=1000&max_price=5000&color=negr
 ```
 
 Opciones:
+
 1. **`spatie/laravel-query-builder`**: `allowedFilters`, `allowedSorts`, `allowedIncludes`. Whitelist explícita → seguro. Recomendado.
 2. Clases `QueryFilters` propias con un método por filtro.
 
@@ -494,11 +495,13 @@ Amazon empezó como monolito. Los microservicios vinieron cuando tenían cientos
 **Hoy: NO.** Para un e-commerce mediano con una web y quizás una app, **Sanctum** (+ Socialite para "Login con Google") cubre todo con muchísima menos complejidad operativa.
 
 Keycloak tiene sentido cuando:
+
 - Tenés **varias aplicaciones** que necesitan SSO (tienda, backoffice, app de repartidores, ERP).
 - Necesitás **SAML/LDAP/Active Directory** para clientes B2B o empleados.
 - Querés centralizar MFA, políticas de password y federación de identidades en un solo lugar.
 
 Costo: un servidor Java más que mantener, actualizar, monitorear y respaldar; flujos OIDC más complejos en el front. Si el día de mañana lo necesitás, la migración es viable si desde hoy:
+
 - Tu `users` tiene un `id` interno propio y luego agregás `external_id` (el `sub` de Keycloak).
 - La autorización (roles/permisos) vive en TU app (Policies/Gates), no esparcida.
 - Las rutas usan `auth:sanctum` en un solo lugar (provider del módulo) → cambiás el guard por uno JWT/OIDC y listo.
