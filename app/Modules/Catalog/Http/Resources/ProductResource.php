@@ -27,6 +27,11 @@ final class ProductResource extends JsonResource
             'price' => $this->pricenull,
             // Ajusta o quita estos campos según las columnas reales de tu tabla products
             'options' => ProductOptionResource::collection($this->whenLoaded('options')),
+            'categories' => $this->whenLoaded('categories', fn () => $this->categories->map(fn ($category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+            ])),
         ];
     }
 }

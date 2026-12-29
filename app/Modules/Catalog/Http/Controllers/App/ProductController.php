@@ -28,6 +28,7 @@ class ProductController extends Controller
         $product = Product::query()
             ->published()
             ->with([
+                'categories' => fn ($q) => $q->where('is_active', true)->orderBy('position'),
                 'options' => fn ($q) => $q->orderBy('position'),
                 'options.values' => fn ($q) => $q->orderBy('id'),
             ])
