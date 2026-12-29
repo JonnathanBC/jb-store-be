@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Modules\Catalog\Database\Seeders\CategorySeeder;
+use App\Modules\Catalog\Database\seeders\CategorySeeder;
 use App\Modules\Catalog\Database\seeders\ProductOptionSeeder;
 use App\Modules\Catalog\Database\seeders\ProductOptionValueSeeder;
 use App\Modules\Catalog\Models\Product;

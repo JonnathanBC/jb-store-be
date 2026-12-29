@@ -5,22 +5,27 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'parent_id',
+    'name',
+    'slug',
+    'position',
+    'is_active'
+])]
 final class Category extends Model
 {
     protected $table = 'categories';
 
-    protected $fillable = [
-        'parent_id',
-        'name',
-        'slug',
-        'position',
-        'is_active',
-    ];
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 
     protected function casts(): array
     {

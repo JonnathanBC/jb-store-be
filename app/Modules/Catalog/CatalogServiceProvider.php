@@ -24,11 +24,12 @@ class CatalogServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__ . '/Database/migrations');
 
         // routes
-        $this->loadRoutesFrom(__DIR__ . '/routes/api.php');
-
-        // routes
         Route::middleware('api')
             ->prefix('api/v1')
             ->group(__DIR__ . '/routes/api.php');
+
+        // Route::middleware(['api', 'auth:sanctum', ...])
+        //     ->prefix('api/v1/admin')
+        //     ->group(base_path('app/Modules/Catalog/routes/admin.php'));
     }
 }
