@@ -14,6 +14,8 @@ final class ProductAppTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PRODUCTS_ENDPOINT = '/api/v1/products';
+
     public function test_index_returns_only_published_products(): void
     {
         $published = Product::factory()->create(['status' => ProductStatus::Published]);
@@ -21,7 +23,7 @@ final class ProductAppTest extends TestCase
         Product::factory()->create(['status' => ProductStatus::Draft]);
         Product::factory()->create(['status' => ProductStatus::Archived]);
 
-        $response = $this->getJson('/api/v1/products');
+        $response = $this->getJson(self::PRODUCTS_ENDPOINT);
 
         $response
             ->assertOk()
@@ -38,7 +40,7 @@ final class ProductAppTest extends TestCase
             ['name' => 'Color', 'code' => 'color', 'position' => 1],
         ]);
 
-        $response = $this->getJson("/api/v1/products/{$product->slug}");
+        $response = $this->getJson(self::PRODUCTS_ENDPOINT."/{$product->slug}");
 
         $response
             ->assertOk()
@@ -52,7 +54,7 @@ final class ProductAppTest extends TestCase
     {
         $draft = Product::factory()->create(['status' => ProductStatus::Draft]);
 
-        $this->getJson("/api/v1/products/{$draft->slug}")
+        $this->getJson(self::PRODUCTS_ENDPOINT."/{$draft->slug}")
             ->assertNotFound();
     }
 }
