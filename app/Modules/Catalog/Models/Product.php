@@ -35,4 +35,10 @@ class Product extends Model
     {
         return 'slug';
     }
+
+    // relationships
+    public function product_options(): HasMany
+    {
+        return $this->hasMany(ProductOption::class)->orderBy('position');
+    }
 }

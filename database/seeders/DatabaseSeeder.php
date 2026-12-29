@@ -34,6 +34,12 @@ class DatabaseSeeder extends Seeder
             $attributes,
         );
 
+        // factories
         Product::factory()->count(300)->create();
+
+        // seeders
+         $this->call([
+            ProductOptionSeeder::class,
+        ]);
     }
 }
