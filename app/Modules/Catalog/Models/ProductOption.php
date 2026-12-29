@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['name', 'position', 'product_id'])]
+#[Fillable(['name', 'code', 'position', 'product_id'])]
 
 class ProductOption extends Model
 {

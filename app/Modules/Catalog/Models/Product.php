@@ -3,7 +3,8 @@
 namespace App\Modules\Catalog\Models;
 
 use App\Modules\Catalog\Database\Factories\ProductFactory;
-
+use App\Modules\Catalog\Enums\ProductStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,8 +37,17 @@ class Product extends Model
         return 'slug';
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', ProductStatus::Published);
+    }
+
     // relationships
-    public function product_options(): HasMany
+    public function options(): HasMany
     {
         return $this->hasMany(ProductOption::class)->orderBy('position');
     }

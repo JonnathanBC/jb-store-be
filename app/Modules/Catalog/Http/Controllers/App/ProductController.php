@@ -5,28 +5,29 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalog\Http\Resources\ProductResource;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Http\Resources\ProductResource;
 
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductController extends Controller
 {
-    public function index(): JsonResponse
+
+    public function index(): AnonymousResourceCollection
     {
         $products = Product::query()
-            ->orderByRaw('CASE WHEN COALESCE(stock, 0) > 0 THEN 0 ELSE 1 END ASC')
-            ->latest()
-            ->paginate(20);
+            ->published()
+            ->with(['options' => fn ($query) => $query->orderBy('position')])
+            ->paginate(15);
 
-        return $this->success($products);
+        return ProductResource::collection($products);
     }
 
     public function show(Product $product): ProductResource
     {
         $product = Product::query()
             ->published()
-            ->with(['product_options' => fn ($query) => $query->orderBy('position')])
+            ->with(['options' => fn ($query) => $query->orderBy('position')])
             ->firstOrFail();
 
         return new ProductResource($product);
