@@ -19,8 +19,7 @@ final class ProductOptionResource extends JsonResource
             'code' => $this->code,
             'name' => $this->name,
             'position' => $this->position,
-
-            // 'values' => ProductOptionValueResource::collection($this->whenLoaded('values')),
+            'values' => ProductOptionValueResource::collection($this->whenLoaded('values')),
         ];
     }
 }

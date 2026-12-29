@@ -27,7 +27,10 @@ class ProductController extends Controller
     {
         $product = Product::query()
             ->published()
-            ->with(['options' => fn ($query) => $query->orderBy('position')])
+            ->with([
+                'options' => fn ($q) => $q->orderBy('position'),
+                'options.values' => fn ($q) => $q->orderBy('id'),
+            ])
             ->firstOrFail();
 
         return new ProductResource($product);

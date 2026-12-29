@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Database\Seeders;
+namespace App\Modules\Catalog\Database\seeders;
 
 use App\Modules\Catalog\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 final class ProductOptionSeeder extends Seeder
 {

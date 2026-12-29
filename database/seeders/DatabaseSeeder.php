@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Modules\Catalog\Database\seeders\ProductOptionSeeder;
+use App\Modules\Catalog\Database\seeders\ProductOptionValueSeeder;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Identity\Models\User;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Seeder;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class DatabaseSeeder extends Seeder
 {
@@ -40,6 +42,7 @@ class DatabaseSeeder extends Seeder
         // seeders
          $this->call([
             ProductOptionSeeder::class,
+            ProductOptionValueSeeder::class,
         ]);
     }
 }
