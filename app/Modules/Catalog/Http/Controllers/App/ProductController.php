@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Catalog\Http\Controllers\Api;
-
-use Illuminate\Http\JsonResponse;
+namespace App\Modules\Catalog\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Http\Resources\ProductResource;
 use App\Modules\Catalog\Models\Product;
+
+use Illuminate\Http\JsonResponse;
 
 class ProductController extends Controller
 {
@@ -21,8 +22,13 @@ class ProductController extends Controller
         return $this->success($products);
     }
 
-    public function show(Product $product): JsonResponse
+    public function show(Product $product): ProductResource
     {
-        return response()->json($product);
+        $product = Product::query()
+            ->published()
+            ->with(['product_options' => fn ($query) => $query->orderBy('position')])
+            ->firstOrFail();
+
+        return new ProductResource($product);
     }
 }

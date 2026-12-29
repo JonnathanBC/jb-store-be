@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'sku',
@@ -18,7 +19,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
     'image_path',
     'stock',
     'base_price',
-    'price'
+    'price',
+    'status'
 ])]
 #[UseFactory(ProductFactory::class)]
 class Product extends Model
