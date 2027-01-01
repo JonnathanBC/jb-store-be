@@ -39,6 +39,16 @@ class Product extends Model
         return 'slug';
     }
 
+    protected function casts(): array
+    {
+        return [
+            'is_featured' => 'boolean',
+            'stock' => 'integer',
+            'base_price' => 'decimal:2',
+            'price' => 'decimal:2',
+        ];
+    }
+
     /**
      * @param  Builder<self>  $query
      * @return Builder<self>

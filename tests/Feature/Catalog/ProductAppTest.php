@@ -31,6 +31,70 @@ final class ProductAppTest extends TestCase
             ->assertJsonPath('data.0.slug', $published->slug);
     }
 
+    public function test_index_filters_by_is_featured(): void
+    {
+        $featured = Product::factory()->create([
+            'status' => ProductStatus::Published,
+            'is_featured' => true,
+        ]);
+
+        Product::factory()->create([
+            'status' => ProductStatus::Published,
+            'is_featured' => false,
+        ]);
+
+        $this->getJson(self::PRODUCTS_ENDPOINT.'?is_featured=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', $featured->slug);
+    }
+
+    public function test_index_orders_by_whitelisted_field(): void
+    {
+        $cheap = Product::factory()->create([
+            'status' => ProductStatus::Published,
+            'price' => 10,
+        ]);
+
+        $expensive = Product::factory()->create([
+            'status' => ProductStatus::Published,
+            'price' => 50,
+        ]);
+
+        $this->getJson(self::PRODUCTS_ENDPOINT.'?'.http_build_query(['order' => ['price' => 'asc']]))
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', $cheap->slug);
+
+        $this->getJson(self::PRODUCTS_ENDPOINT.'?'.http_build_query(['order' => ['price' => 'desc']]))
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', $expensive->slug);
+    }
+
+    public function test_index_ignores_non_whitelisted_filters_and_sort(): void
+    {
+        $published = Product::factory()->create(['status' => ProductStatus::Published]);
+
+        Product::factory()->create(['status' => ProductStatus::Draft]);
+
+        $this->getJson(self::PRODUCTS_ENDPOINT.'?'.http_build_query([
+            'status' => ProductStatus::Draft->value,
+            'order' => ['status' => 'desc'],
+        ]))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', $published->slug);
+    }
+
+    public function test_index_can_disable_pagination(): void
+    {
+        Product::factory()->count(3)->create(['status' => ProductStatus::Published]);
+
+        $this->getJson(self::PRODUCTS_ENDPOINT.'?pagination=false')
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonMissingPath('meta');
+    }
+
     public function test_show_returns_published_product_with_ordered_options(): void
     {
         $product = Product::factory()->create(['status' => ProductStatus::Published]);
