@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->string('image_path')->nullable();
+            $table->boolean('is_featured')->default(false);
             $table->integer('stock')
                 ->unsigned()
                 ->default(0);
@@ -40,7 +41,7 @@ return new class extends Migration
             $table->softDeletes();
 
             // indexes
-            $table->index(['slug', 'price']);
+            $table->index(['slug', 'price', 'is_featured']);
         });
     }
 

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'stock',
     'base_price',
     'price',
+    'is_featured',
     'status'
 ])]
 #[UseFactory(ProductFactory::class)]

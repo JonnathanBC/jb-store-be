@@ -30,6 +30,7 @@ final class ProductFactory extends Factory
             'slug' => Str::slug($name) . '-' . fake()->unique()->numberBetween(100, 999),
             'description' => fake()->optional()->sentence(12),
             'image_path' => null,
+            'is_featured' => fake()->boolean(20),
             'stock' => 0,
             'base_price' => $basePrice,
             'price' => $price,
