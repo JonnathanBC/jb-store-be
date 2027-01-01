@@ -89,7 +89,7 @@ final class ProductAppTest extends TestCase
     {
         Product::factory()->count(3)->create(['status' => ProductStatus::Published]);
 
-        $this->getJson(self::PRODUCTS_ENDPOINT.'?pagination=false')
+        $this->getJson(self::PRODUCTS_ENDPOINT.'?pagination=false&per_page=1')
             ->assertOk()
             ->assertJsonCount(3, 'data')
             ->assertJsonMissingPath('meta');
